@@ -32,19 +32,28 @@ ENTRY = (
 )
 
 
-def main() -> None:
-    # The sealed scorer requires 1-180 characters of UTF-8 text, not only
-    # whitespace: enforce the gate here so a bad line can never ship.
-    assert 1 <= len(ENTRY) <= 180, f"entry is {len(ENTRY)} chars"
-    assert ENTRY.strip(), "entry must not be only whitespace"
-    os.makedirs("/output", exist_ok=True)
-    path = "/output/entry.txt"
+def output_path() -> str:
+    """Where the sealed scorer reads the entry from."""
+    return "/output/entry.txt"
+
+
+def write_entry(path: str) -> None:
+    """Write ENTRY to path, world-readable so the collector can read it."""
     with open(path, "w", encoding="utf-8") as f:
         f.write(ENTRY)
     # make.fun collects outputs as a different user than the program runs
     # as, so the file must be readable by everyone (mode 0644).
     # Never chmod /output itself (grader EPERM); only the file.
     os.chmod(path, 0o644)
+
+
+def main() -> None:
+    # The sealed scorer requires 1-180 characters of UTF-8 text, not only
+    # whitespace: enforce the gate here so a bad line can never ship.
+    assert 1 <= len(ENTRY) <= 180, f"entry is {len(ENTRY)} chars"
+    assert ENTRY.strip(), "entry must not be only whitespace"
+    os.makedirs("/output", exist_ok=True)
+    write_entry(output_path())
 
 
 if __name__ == "__main__":
